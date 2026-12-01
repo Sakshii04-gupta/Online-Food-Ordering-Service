@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order - Quick Bites</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body
+class="bg-cover bg-center bg-fixed min-h-screen"
+style="
+background-image: url('images/bg.jpg');
+">
+
+<!-- Navbar -->
+<nav class="bg-red-500 text-white p-4 flex justify-between">
+  <h1 class="text-xl font-bold">🍔 Quick Bites</h1>
+  <div>
+    <a href="index.html" class="mx-2">Home</a>
+    <a href="menu.html" class="mx-2">Menu</a>
+    <a href="order.html" class="mx-2">Order</a>
+    
+    <a href="track.html" class="mx-2">Track Order</a>
+    <a href="about.html" class="mx-2">About</a>
+    <a href="admin.html" class="mx-2">Admin</a>
+  </div>
+</nav>
+
+<!-- Form -->
+<div class="flex justify-center mt-10">
+  <form id="orderForm"
+class="bg-white/90 backdrop-blur-md p-6 rounded-lg shadow-lg w-full max-w-2xl">
+
+    <h2 class="text-xl font-bold mb-4 text-center">Place Your Order</h2>
+
+    <input type="text" id="name" placeholder="Full Name" required
+      class="w-full p-2 border rounded mb-3">
+
+    <input type="text" id="phone" placeholder="Phone Number" required
+      class="w-full p-2 border rounded mb-3">
+
+    <input type="text" id="address" placeholder="Address" required
+      class="w-full p-2 border rounded mb-3">
+
+    <!-- Items -->
+    <div id="itemsContainer"></div>
+
+    <!-- Add more -->
+    <button type="button" onclick="addItem()"
+      class="bg-green-500 text-white px-3 py-2 rounded mb-3 w-full">
+      + Add More Items
+    </button>
+
+    <!-- Total -->
+    <p class="font-bold text-lg mb-3">
+      Total: ₹<span id="total">0</span>
+    </p>
+
+    
+<h3 class="font-bold mt-3 mb-2">Payment Method</h3>
+
+<label class="block mb-1">
+  <input type="radio" name="payment" value="COD" checked onchange="updatePaymentUI()">
+  Cash 
+</label>
+
+<label class="block mb-2">
+  <input type="radio" name="payment" value="UPI" onchange="updatePaymentUI()">
+  UPI Payment
+</label>
+
+<div id="paymentInfo" class="text-center mb-4">
+  <div style="text-align:center; margin:15px 0; color:#16a34a; font-weight:bold;">
+    💵 Cash on Delivery
+  </div>
+</div>
+
+    <!-- Submit -->
+    <button type="submit"
+      class="bg-red-500 text-white w-full py-2 rounded hover:bg-red-600">
+      Place Order
+    </button>
+
+    <p id="msg" class="text-center mt-3"></p>
+
+  </form>
+</div>
+
+<script>
+
+// 🔥 PRICE MAP (MATCHES MENU.HTML EXACTLY)
+const menuPrices = {
+  margheritaPizza: 299,
+  vegBurger: 149,
+  Pasta: 199,
+  Fries: 89,
+  Sandwich: 129,
+  Biryani: 229,
+  Cheeseburger: 120,
+  ChickenBurger: 129,
+  Coke: 60,
+  Icecream: 70,
+  Milkshake: 80,
+  SteamedMomos: 99,
+  vegpaneer: 259,
+  pepperoni: 129,
+  veggiepizza: 159,
+  crossaint: 159,
+  dosa: 79,
+  gajarhalwa: 149,
+  idli: 79,
+  naan: 49,
+  noodles: 179,
+  popcorn: 129,
+  roti: 29,
+  southindianthali: 99,
+  vegsalad: 109,
+  vegthali: 99
+};
+
+// 🔥 GET ITEM FROM URL
+const params = new URLSearchParams(window.location.search);
+const selectedItem = params.get("item");
+
+// 🔥 ADD ITEM BLOCK
+function addItem(itemName = "") {
+  const div = document.createElement("div");
+
+  div.innerHTML = `
+    <select class="foodItem w-full p-2 border rounded mb-2">
+      <option value="">Select Item</option>
+
+      <option value="margheritaPizza">Margherita Pizza - ₹299</option>
+      <option value="vegBurger">Veg Burger - ₹149</option>
+      <option value="Pasta">Pasta - ₹199</option>
+      <option value="Fries">Fries - ₹89</option>
+      <option value="Sandwich">Sandwich - ₹129</option>
+      <option value="Biryani">Biryani - ₹229</option>
+      <option value="Cheeseburger">Cheese Burger - ₹120</option>
+      <option value="ChickenBurger">Chicken Burger - ₹129</option>
+      <option value="Coke">Coke - ₹60</option>
+      <option value="Icecream">Ice Cream - ₹70</option>
+      <option value="Milkshake">Milkshake - ₹80</option>
+      <option value="SteamedMomos">Momos - ₹99</option>
+      <option value="vegpaneer">Veg Paneer - ₹259</option>
+      <option value="pepperoni">Pepperoni - ₹129</option>
+      <option value="veggiepizza">Veggie Pizza - ₹159</option>
+      <option value="crossaint">Crossaint - ₹159</option>
+      <option value="dosa">Dosa - ₹79</option>
+      <option value="gajarhalwa">Gajar Halwa - ₹149</option>
+      <option value="idli">Idli - ₹79</option>
+      <option value="naan">Naan - ₹49</option>
+      <option value="noodles">Noodles - ₹179</option>
+      <option value="popcorn">Popcorn - ₹129</option>
+      <option value="roti">Roti - ₹29</option>
+      <option value="southindianthali">South Indian Thali - ₹99</option>
+      <option value="vegsalad">Veg Salad - ₹109</option>
+      <option value="vegthali">Veg Thali - ₹99</option>
+    </select>
+
+    <input type="number" class="quantity w-full p-2 border rounded mb-3"
+      value="1" min="1">
+  `;
+
+  document.getElementById("itemsContainer").appendChild(div);
+
+  // auto select item (menu/index se)
+  if (itemName) {
+    div.querySelector(".foodItem").value = itemName;
+  }
+
+  // total calculation trigger
+  div.addEventListener("input", calculateTotal);
+  calculateTotal(); // 🔥 FIX
+}
+
+// 🔥 INITIAL LOAD
+addItem(selectedItem);
+updatePaymentUI();
+
+// 🔥 CALCULATE TOTAL
+
+function updatePaymentUI() {
+
+  const paymentMethod =
+    document.querySelector(
+      'input[name="payment"]:checked'
+    ).value;
+
+  const paymentInfo =
+    document.getElementById("paymentInfo");
+
+  if (paymentMethod === "UPI") {
+
+    paymentInfo.innerHTML = `
+      <h4 class="font-bold">Scan QR to Pay</h4>
+
+      <img
+        src="/images/QRCode.jpg"
+        width="200"
+        class="mx-auto mt-2 border rounded shadow">
+
+      <p class="text-sm text-gray-500 mt-2">
+        UPI ID: quickbites@upi
+      </p>
+    `;
+
+  } else {
+
+    paymentInfo.innerHTML = `
+      <p class="text-green-600 font-semibold">
+        💵 Cash on Delivery
+      </p>
+    `;
+
+}
+
+  }
+
+function calculateTotal() {
+  let total = 0;
+
+  document.querySelectorAll(".foodItem").forEach((item, index) => {
+    const qty = document.querySelectorAll(".quantity")[index].value;
+    const price = menuPrices[item.value] || 0;
+
+    total += price * qty;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+// 🔥 SUBMIT ORDER (MULTI ITEMS)
+document.getElementById("orderForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const items = [];
+
+  document.querySelectorAll(".foodItem").forEach((item, index) => {
+    const qty = document.querySelectorAll(".quantity")[index].value;
+
+    if (item.value) {
+      items.push({
+        foodItem: item.value,
+        quantity: qty
+      });
+    }
+  });
+
+  const paymentMethod =
+document.querySelector(
+'input[name="payment"]:checked'
+).value;
+
+const orderData = {
+  name: document.getElementById("name").value,
+  phone: document.getElementById("phone").value,
+  address: document.getElementById("address").value,
+  
+
+  paymentMethod: paymentMethod,
+
+  items: items
+};
+
+  try {
+    const res = await fetch("http://localhost:5000/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(orderData)
+    });
+
+    const data = await res.json();
+    console.log("Response:", data);
+
+    if (res.ok) {
+      document.getElementById("msg").innerHTML =
+`
+✅ Order placed successfully!<br>
+<b>Order ID: ${data.orderId}</b>
+`;
+      document.getElementById("msg").classList.add("text-green-600");
+
+      e.target.reset();
+      document.getElementById("itemsContainer").innerHTML = "";
+      addItem();
+      document.getElementById("total").innerText = 0;
+    } else {
+      document.getElementById("msg").innerText = "❌ " + data.error;
+    }
+
+  } catch (err) {
+    document.getElementById("msg").innerText = "⚠️ Server Issue";
+  }
+});
+
+</script>
+
+</body>
+</html>

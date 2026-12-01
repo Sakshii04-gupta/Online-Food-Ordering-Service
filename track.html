@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Order - Quick Bites</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">🍔 Quick Bites</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="order.html">Order</a>
+      <a href="track.html" class="active">Track Order</a>
+      <a href="about.html">About</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Track Your Delicious Order 📦</h1>
+      <p>Enter your phone number to see your order status</p>
+    </div>
+  </section>
+
+  <!-- TRACK SECTION -->
+  <section class="flex justify-center mt-10 mb-10">
+    <div class="bg-white p-6 rounded shadow w-96">
+
+      <h2 class="text-xl font-bold mb-4 text-center">Track Your Order</h2>
+
+      <input id="phone" placeholder="Enter Phone Number"
+        class="w-full p-2 border mb-3 rounded">
+
+      <button onclick="track()"
+        class="bg-red-500 text-white w-full py-2 rounded hover:bg-red-600">
+        Track
+      </button>
+
+      <div id="result" class="mt-4 text-sm"></div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center p-4 bg-gray-200">
+    <p>© 2026 Quick Bites | Made with ❤️</p>
+  </footer>
+
+<script>
+
+// 🔥 TIME CALCULATION
+function timeDiff(start, end) {
+  const diff = Math.floor((end - start) / 60000);
+  return diff + " mins";
+}
+
+// 🔥 TRACK FUNCTION
+async function track() {
+  const phone = document.getElementById("phone").value;
+
+  const res = await fetch("http://localhost:5000/api/orders");
+  const orders = await res.json();
+
+  const userOrders = orders.filter(o => o.phone === phone);
+
+  const result = document.getElementById("result");
+
+  if (userOrders.length === 0) {
+    result.innerHTML = "❌ No orders found";
+    return;
+  }
+
+  result.innerHTML = userOrders.map(order => {
+
+    const itemsHTML = order.items.map(i => `
+      <li>🍽 ${i.foodItem} × ${i.quantity}</li>
+    `).join("");
+
+    let statusText = "";
+    let timeInfo = "";
+
+    if (order.status === "Pending") {
+      statusText = `<span class="text-yellow-600 font-bold">Preparing...</span>`;
+      timeInfo = `<p class="text-gray-500">⏳ Your food is being prepared</p>`;
+    } else {
+      statusText = `<span class="text-green-600 font-bold">Fulfilled</span>`;
+
+      if (order.completedAt) {
+        timeInfo = `
+          <p><b>Completed At:</b> ${new Date(order.completedAt).toLocaleString()}</p>
+          <p class="text-green-600 font-semibold">
+            ⏱ Delivered in ${timeDiff(new Date(order.date), new Date(order.completedAt))}
+          </p>
+        `;
+      }
+    }
+
+    return `
+      <div class="border p-4 mb-3 rounded shadow-sm">
+
+        <p><b>Status:</b> ${statusText}</p>
+
+        <p><b>Ordered At:</b> ${new Date(order.date).toLocaleString()}</p>
+
+        ${timeInfo}
+
+        <p class="mt-2 font-semibold">Items Ordered:</p>
+        <ul class="list-disc pl-5">
+          ${itemsHTML}
+        </ul>
+
+      </div>
+    `;
+  }).join("");
+}
+
+</script>
+
+</body>
+</html>

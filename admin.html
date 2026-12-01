@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Quick Bites</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- 🔐 LOGIN CHECK -->
+<script>
+  if (sessionStorage.getItem("admin") !== "true") {
+    window.location.href = "login.html";
+  }
+</script>
+
+<!-- NAVBAR -->
+<nav class="bg-red-500 text-white p-4 flex justify-between">
+  <h1 class="text-xl font-bold">🍔 Quick Bites Admin</h1>
+
+  <div>
+    <a href="index.html" class="mx-2">Home</a>
+    <a href="menu.html" class="mx-2">Menu</a>
+    <a href="order.html" class="mx-2">Order</a>
+    <a href="track.html" class="mx-2">Track Order</a>
+    <a href="about.html" class="mx-2">About</a>
+
+    <button onclick="logout()"
+      class="bg-white text-red-500 px-3 py-1 rounded ml-3">
+      Logout
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="p-6">
+
+  <!-- TITLE + FILTER -->
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold">📋 Orders Dashboard</h2>
+
+    <div class="space-x-2">
+      <button onclick="filterOrders('all')"
+        class="bg-gray-500 text-white px-3 py-1 rounded">
+        All
+      </button>
+
+      <button onclick="filterOrders('Pending')"
+        class="bg-yellow-500 text-white px-3 py-1 rounded">
+        Pending
+      </button>
+
+      <button onclick="filterOrders('Fulfilled')"
+        class="bg-green-500 text-white px-3 py-1 rounded">
+        Completed
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="w-full text-left">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="p-3">orderId</th>
+          <th class="p-3">Name</th>
+          <th class="p-3">Phone</th>
+          <th class="p-3">Address</th>
+          <th class="p-3">Items</th>
+          <th class="p-3">Status</th>
+          <th class="p-3">Action</th>
+          <th class="p-3">Time</th>
+        </tr>
+      </thead>
+
+      <tbody id="ordersTable"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+
+let allOrders = [];
+
+// 🔓 LOGOUT
+function logout() {
+  sessionStorage.removeItem("admin");
+  window.location.href = "login.html";
+}
+
+// 🔥 FETCH ORDERS
+async function fetchOrders() {
+  try {
+    const res = await fetch("http://localhost:5000/api/orders");
+    allOrders = await res.json();
+
+    displayOrders(allOrders);
+
+  } catch (err) {
+    document.getElementById("ordersTable").innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center text-red-500 p-4">
+          ❌ Failed to load orders
+        </td>
+      </tr>`;
+  }
+}
+
+// 🔥 DISPLAY
+function displayOrders(orders) {
+  const table = document.getElementById("ordersTable");
+  table.innerHTML = "";
+
+  if (orders.length === 0) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center p-4 text-gray-500">
+          No orders found
+        </td>
+      </tr>`;
+    return;
+  }
+
+  orders.forEach(order => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+  <td class="p-3 font-bold text-blue-600">
+    ${order.orderId || "N/A"}
+  </td>
+
+  <td class="p-3">${order.name}</td>
+  <td class="p-3">${order.phone}</td>
+  <td class="p-3">${order.address}</td>
+
+      <td class="p-3">
+        ${order.items.map(i => `${i.foodItem} (x${i.quantity})`).join("<br>")}
+      </td>
+
+      <td class="p-3 font-bold ${
+        order.status === "Pending"
+          ? "text-yellow-600"
+          : "text-green-600"
+      }">
+        ${order.status}
+      </td>
+
+      <td class="p-3">
+        ${
+          order.status === "Pending"
+            ? `<button onclick="markDone('${order._id}')"
+                class="bg-green-500 text-white px-3 py-1 rounded">
+                Mark Complete
+              </button>`
+            : "✔ Completed"
+        }
+      </td>
+
+      <td class="p-3 text-sm text-gray-500">
+        ${new Date(order.date).toLocaleString()}
+      </td>
+    `;
+
+    table.appendChild(row);
+  });
+}
+
+// 🔥 FILTER
+function filterOrders(type) {
+  if (type === "all") {
+    displayOrders(allOrders);
+  } else {
+    const filtered = allOrders.filter(o => o.status === type);
+    displayOrders(filtered);
+  }
+}
+
+// 🔥 COMPLETE ORDER
+async function markDone(id) {
+  await fetch(`http://localhost:5000/api/orders/${id}`, {
+    method: "PUT"
+  });
+
+  fetchOrders();
+}
+
+// 🚀 LOAD
+fetchOrders();
+
+</script>
+
+</body>
+</html>

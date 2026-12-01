@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - Quick Bites</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body
+class="min-h-screen flex items-center justify-center bg-cover bg-center"
+style="background-image: url('images/admin.jpg');">
+
+<div class="relative z-10 bg-white/90 backdrop-blur-md p-10 rounded-2xl shadow-2xl w-[550px] border border-white/30">
+
+  <h2 class="text-3xl font-bold mb-6 text-center">
+    🔐 Admin Login
+  </h2>
+
+  <input id="username" placeholder="Username"
+    class="w-full p-4 border mb-4 rounded-lg text-lg">
+
+  <input id="password" type="password" placeholder="Password"
+    class="w-full p-4 border mb-4 rounded-lg text-lg">
+
+  <button onclick="login()"
+    class="bg-red-500 text-white w-full py-3 rounded-lg text-lg hover:bg-red-600">
+    Login
+  </button>
+
+
+  <p id="msg" class="text-center mt-3 text-red-500"></p>
+</div>
+
+<script>
+function login() {
+  const user = document.getElementById("username").value;
+  const pass = document.getElementById("password").value;
+
+  if (user === "admin" && pass === "1234") {
+
+    // 🔥 SESSION LOGIN
+    sessionStorage.setItem("admin", "true");
+
+    window.location.href = "admin.html";
+
+  } else {
+    document.getElementById("msg").innerText = "❌ Invalid credentials";
+  }
+}
+</script>
+
+</body>
+</html>
